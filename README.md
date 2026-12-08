@@ -11,7 +11,7 @@ A dark-terminal web dashboard for the Chinese listed-options market:
 - **Trading calendar engine** — automatic trading-day/session detection
   (tday roll at 19:30, night 20:30–02:31, day 08:30–15:30), ported from
   [shawn666liu/tradecalendar-rs](https://github.com/shawn666liu/tradecalendar-rs)
-  with its `calendar.csv` data vendored under `data/`. The upstream crate's
+  with its calendar data vendored under `data/` (per-year files). The upstream crate's
   odbc-api/sqlx/clickhouse database backends are not ported; the calendar
   logic (search, fail-safe working-day fallback, session windows) is a
   faithful reimplementation.
@@ -67,9 +67,10 @@ no OpenSSL, no Python.
 
 ## Calendar updates
 
-`data/calendar.csv` covers 2009-01-01 to 2027-12-31. The upstream project
-hand-edits holidays every year-end after the State Council announcement;
-refresh `data/calendar.csv` from
+`data/cal_*.csv` covers 2023-01-01 to 2027-12-31 (the window the dashboard
+actually queries; the engine only looks back one trading day). The upstream
+project hand-edits holidays every year-end after the State Council
+announcement; refresh the matching `data/cal_<year>.csv` rows from
 [shawn666liu/tradecalendar-rs](https://github.com/shawn666liu/tradecalendar-rs)
 when a new year is published. Out-of-range dates fall back to working-day
 semantics with an `engine_error` notice on `/api/session`, so the dashboard
@@ -83,13 +84,13 @@ src/market.rs     eastmoney futsseapi + tencent mirror (optshare port)
 src/pricing.rs    MC engine + product payoffs (qdpmc port)
 src/rng.rs        xoshiro256** + Box-Muller
 src/main.rs       axum server, embedded static frontend
-data/             calendar.csv, holidays.csv (vendored from tradecalendar-rs)
+data/             cal_*.csv, holidays.csv (vendored from tradecalendar-rs)
 static/           dashboard frontend (vanilla JS)
 examples/xval.rs  internal-vs-external greeks finite-difference check
 ```
 
 ## License
 
-MIT. `data/calendar.csv` and `data/holidays.csv` derive from
+MIT. `data/cal_*.csv` and `data/holidays.csv` derive from
 shawn666liu/tradecalendar-rs (MIT); pricing semantics follow yulu0131/qdpmc;
 market-data endpoints belong to eastmoney/tencent.
