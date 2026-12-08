@@ -1,42 +1,66 @@
-Live China derivatives dashboard: trading-calendar engine, option chains from
-optshare-compatible quote mirrors, and Monte-Carlo pricing for
-structured products (snowball, phoenix, FCN) with full greeks.
+# OPT/LAB (Rust)
 
-## Features
+Live China derivatives dashboard: trading-calendar engine, option chains from
+eastmoney, and Monte Carlo pricing for structured products. Single static
+binary, zero native runtime dependencies.
+
+## What it is
+
+A dark-terminal web dashboard for the Chinese listed-options market:
 
 - **Trading calendar engine** — automatic trading-day/session detection
-  (tday_shift 19:30 semantics), ported from
+  (tday roll at 19:30, night 20:30–02:31, day 08:30–15:30), ported from
   [shawn666liu/tradecalendar-rs](https://github.com/shawn666liu/tradecalendar-rs)
   with its calendar data vendored under `data/` (per-year files). The upstream crate's
   odbc-api/sqlx/clickhouse database backends are not ported; the calendar
-  semantics are.
-- **Market data** — ETF option chains from eastmoney futsseapi with a tencent
-  mirror fallback (port of the optshare approach), with remaining trading days
-  from the calendar engine. Index quotes fall back to the tencent mirror when
-  eastmoney's index-chain table has no current-year entries; note eastmoney's
-  index-chain table has no 2027 entries; this port generates observation dates
-  from the exchange calendar above, which is the more accurate of the two.
-- **Pricing** — qdpmc-style MC engine ( Sobol-free, xoshiro256** + Box-Muller )
-  for snowball / phoenix / FCN, PV + delta + gamma + vega + theta. Cross-check
-  `examples/xval.rs` reproduces finite-difference greeks from an external pricer.
+  logic (search, fail-safe working-day fallback, session windows) is a
+  faithful reimplementation.
+- **Market data** — Rust port of
+  [yulu0131/optshare](https://github.com/yulu0131/optshare)'s eastmoney
+  `futsseapi` JSONP endpoints: SHFE / INE / DCE / CZCE commodity options and
+  CFFEX index options (CSI 300 / CSI 1000 / SSE 50). Commodity contract codes
+  are parsed for strike/expiry (DCE/SHFE/INE `YYMM`, CZCE `YMM`) and enriched
+  with remaining trading days from the calendar engine. Index quotes fall back
+  to the tencent `qt.gtimg.cn` mirror (GBK decoded).
+- **Pricing** — Rust port of
+  [yulu0131/qdpmc](https://github.com/yulu0131/qdpmc) (pyoptmc 0.14.4):
+  Black-Scholes GBM on the merged observation grid (per-trading-day
+  drift/diffusion, day_counter 244), finite-difference greeks on shared
+  random draws (ds 0.01, dr 0.01, dv 0.005, one-trading-day theta). Products:
+  FCN, Phoenix, DCN (StandardPhoenix), Snowball (UpOutDownIn / UpOut), and an
+  accumulator (DoubleBarrierAccumulator, AT_OBSERVATION settlement). The
+  internal greeks reproduce external finite differences to 4 decimals
+  (`cargo run --release --example xval <product>`). pyoptmc's own holiday
+  table has no 2027 entries; this port generates observation dates from the
+  exchange calendar above, which is the more accurate of the two.
 
 ## Run
 
-Docker:
-
+```sh
+cargo build --release
+PORT=8000 ./target/release/optlab
+# open http://localhost:8000
 ```
+
+## Docker
+
+```sh
 docker build -t optlab .
 docker run -p 8000:8000 optlab
 ```
 
-or natively: `cargo run --release` then open http://localhost:8000
+The runtime image is `debian:bookworm-slim` with a single binary — no ODBC,
+no OpenSSL, no Python.
 
 ## API
 
-| Endpoint | Purpose |
-|---|---|
-| `GET /api/session` | session status + calendar coverage notice |
-| `GET /api/chain?asset=etf&exchange=sh&symbol=510050` | ETF option chain |
+| Endpoint | Description |
+| --- | --- |
+| `GET /api/health` | liveness |
+| `GET /api/session` | trading-day / session state |
+| `GET /api/assets` | asset-class registry |
+| `GET /api/index` | index quote tape (tencent mirror) |
+| `GET /api/chain?asset=commodity&exchange=shfe&symbol=cu` | option chain |
 | `GET /api/chain?asset=index&exchange=cffex&symbol=000300` | CFFEX chain |
 | `POST /api/price` | `{"product":"fcn","params":{...}}` → PV + greeks |
 | `GET /pricing/products` | product list and defaults |
@@ -73,7 +97,6 @@ examples/watch.rs  upstream calendar-data drift watcher
 
 ## License
 
-MIT. Calendar data from
+MIT. `data/cal_*.csv` and `data/holidays.csv` derive from
 shawn666liu/tradecalendar-rs (MIT); pricing semantics follow yulu0131/qdpmc;
-market data approach follows yulu0131/optshare. Data feeds belong to their
-respective providers; this project is unaffiliated.
+market-data endpoints belong to eastmoney/tencent.
