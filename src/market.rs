@@ -149,7 +149,7 @@ fn futsse_url(exchange: &str, symbol: Option<&str>) -> Result<String, String> {
                         Ok(format!("{}variety/DCEOPTION/{}", BASE, no))
                     }
                 }
-                None => Err(format!("unsupported symbol {}", symbol)),
+                None => Err(format!("unsupported symbol {}", sym)),
             }
         }
     }
