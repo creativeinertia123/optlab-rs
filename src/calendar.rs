@@ -3,8 +3,8 @@
 //!
 //! The upstream crate carries odbc-api/sqlx/clickhouse for database backends;
 //! this port keeps the calendar engine semantics (tday_shift 19:30, session
-//! windows, fail-safe working-day fallback) and loads the same calendar.csv
-//! data, with zero native dependencies.
+//! windows, fail-safe working-day fallback) and loads the same calendar data,
+//! with zero native dependencies.
 
 use chrono::{DateTime, Datelike, Duration, Local, NaiveDate, NaiveTime};
 use serde_json::{json, Map, Value};
@@ -87,7 +87,16 @@ fn parse_csv(data: &str) -> Vec<TradingDay> {
 
 impl Calendar {
     pub fn load_embedded() -> Calendar {
-        let data = include_str!("../data/calendar.csv");
+        // Per-year files, each with its own header row (skipped by parse_csv).
+        // 2023+ covers every live query: the engine only ever looks back one
+        // trading day and forward across the pricing tenor.
+        let data = concat!(
+            include_str!("../data/cal_2023.csv"),
+            include_str!("../data/cal_2024.csv"),
+            include_str!("../data/cal_2025.csv"),
+            include_str!("../data/cal_2026.csv"),
+            include_str!("../data/cal_2027.csv"),
+        );
         let full = parse_csv(data);
         let trading = full.iter().filter(|t| t.trading).cloned().collect();
         Calendar { full, trading }
