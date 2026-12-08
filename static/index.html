@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OPT/LAB</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header id="topbar">
+  <div class="brand">OPT<span>/</span>LAB</div>
+  <div class="tday-block">
+    <span id="tday-pill" class="pill">—</span>
+    <span id="session-dot" class="dot"></span>
+    <span id="session-text" class="dim">—</span>
+    <span class="nav-arrows">
+      <span class="dim" id="prev-tday">—</span>
+      <span class="dim" id="clock">—</span>
+      <span class="dim" id="next-tday">—</span>
+    </span>
+  </div>
+  <div class="top-right">
+    <span id="data-age" class="dim"></span>
+    <div id="refresh-ring" title="next refresh"><svg viewBox="0 0 24 24"><circle class="ring-bg" cx="12" cy="12" r="9"/><circle id="ring-fg" cx="12" cy="12" r="9"/></svg><span id="refresh-count"></span></div>
+  </div>
+</header>
+
+<div id="workspace">
+
+  <aside id="sidebar">
+    <div id="asset-tree"></div>
+  </aside>
+
+  <main id="main">
+    <div id="chain-header">
+      <div class="ch-left">
+        <span id="ch-symbol" class="ch-symbol">—</span>
+        <span id="ch-name" class="dim"></span>
+      </div>
+      <div class="ch-right">
+        <span id="ch-spot" class="ch-spot"></span>
+        <span id="ch-updated" class="dim"></span>
+      </div>
+    </div>
+    <div id="expiry-tabs"></div>
+    <div id="chain-wrap">
+      <table id="chain-table">
+        <thead><tr>
+          <th class="num c-call" colspan="4">CALL</th>
+          <th class="strike-col"></th>
+          <th class="num c-put" colspan="4">PUT</th>
+        </tr>
+        <tr>
+          <th class="num">LAST</th><th class="num">CHG%</th><th class="num">VOL</th><th class="num">OI</th>
+          <th class="strike-col">STRIKE</th>
+          <th class="num">LAST</th><th class="num">CHG%</th><th class="num">VOL</th><th class="num">OI</th>
+        </tr></thead>
+        <tbody id="chain-body"></tbody>
+      </table>
+      <div id="chain-empty" class="empty">SELECT AN UNDERLYING</div>
+    </div>
+  </main>
+
+  <aside id="lab">
+    <div class="lab-title">STRUCTURE PRICER</div>
+    <div id="product-tabs"></div>
+    <div class="lab-grid">
+      <label>SPOT<input id="p-spot" type="number" step="0.01"></label>
+      <label>VOL<input id="p-vol" type="number" step="0.01" min="0.01"></label>
+      <label>RATE<input id="p-rate" type="number" step="0.005"></label>
+      <label>COUPON<input id="p-coupon" type="number" step="0.01" min="0"></label>
+      <label>KO<input id="p-ko" type="number" step="0.01" min="0.5" max="1.5"></label>
+      <label>KI<input id="p-ki" type="number" step="0.01" min="0.3" max="1.0"></label>
+      <label>TENOR<span id="tenor-val"></span><input id="p-tenor" type="range" min="3" max="24" step="1"></label>
+      <label>SIMS<input id="p-paths" type="number" step="5000" min="5000" max="200000"></label>
+      <label>SIDE
+        <select id="p-side"><option value="issuer">ISSUER</option><option value="buyer">BUYER</option></select>
+      </label>
+      <div></div>
+    </div>
+    <button id="reprice">REPRICE</button>
+    <div id="pv-block">
+      <div id="pv-value">—</div>
+      <div id="pv-sub" class="dim">—</div>
+    </div>
+    <div id="greeks">
+      <div class="g"><span>DELTA</span><b id="g-delta">—</b></div>
+      <div class="g"><span>GAMMA</span><b id="g-gamma">—</b></div>
+      <div class="g"><span>VEGA</span><b id="g-vega">—</b></div>
+      <div class="g"><span>THETA</span><b id="g-theta">—</b></div>
+      <div class="g"><span>RHO</span><b id="g-rho">—</b></div>
+      <div class="g"><span>OBS</span><b id="g-obs">—</b></div>
+    </div>
+    <div id="lab-status" class="dim"></div>
+  </aside>
+
+</div>
+
+<footer id="tape"><div id="tape-inner"></div></footer>
+
+<script src="app.js"></script>
+</body>
+</html>
